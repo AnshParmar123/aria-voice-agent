@@ -36,13 +36,48 @@ A support manager's first question each morning is "how is the bot doing, and wh
 - **Gemini TTS** (`/api/preview`) for the voice preview buttons
 - **localStorage** for settings, orders and call history
 
+## Architecture
+```
+                 ┌──────────────────────── Browser (Chrome) ─────────────────────────┐
+ Mic ──16kHz PCM─▶  AudioWorklet ──▶ useAriaCall ◀──── Control panel (settings)      │
+                 │        ▲              │   ▲            saved in localStorage        │
+ Speaker ◀24kHz──│  PcmPlayer            │   │ tool calls                              │
+                 │                       │   ▼                                         │
+                 │                       │  tools.ts  (verify, cancel only if         │
+                 │                       │            Processing, handoff, end call)   │
+                 │                       │      │  orders + call history → localStorage│
+                 └───────────────────────┼──────┼─────────────────────────────────────┘
+          1. POST /api/token             │      │
+   ┌─────────────────────────┐           │ 2. WebSocket (ephemeral token)
+   │ Next.js server (Vercel) │           ▼
+   │  /api/token  (key here) │     Gemini Live API  — speech in → reasoning + tools → speech out
+   │  /api/preview (TTS)     │
+   └─────────────────────────┘
+```
+1. The browser asks `/api/token` for a one-use, short-lived token. The real API key stays on the server.
+2. The browser opens a Gemini Live session with that token and streams mic audio to it.
+3. Gemini replies with audio and transcripts. When it calls a tool, `tools.ts` runs it in the browser, enforces the rules in code, and sends the result back.
+4. When the call ends, a structured record is built and saved, and the dashboard reads from those records.
+
 ## Run locally
+Requirements: Node.js 20+, Chrome, and a free Gemini API key from [aistudio.google.com](https://aistudio.google.com).
 ```bash
+git clone https://github.com/AnshParmar123/aria-voice-agent.git
+cd aria-voice-agent
 npm install
-echo "GEMINI_API_KEY=your_key_here" > .env.local   # free key from aistudio.google.com
-npm run dev   # open http://localhost:3000
+cp .env.example .env.local      # then paste your key after GEMINI_API_KEY=
+npm run dev                     # open http://localhost:3000 in Chrome
 ```
 Optional env vars: `GEMINI_LIVE_MODEL` (default `gemini-live-1`), `GEMINI_TTS_MODEL` (default `gemini-3.8-flash-tts`).
+
+**Deploy:** `vercel --prod`, then add `GEMINI_API_KEY` under Project → Settings → Environment Variables.
+
+## What's missing or limited
+- **Speed is instruction-based, not a true playback rate.** Gemini Live voices have no speed parameter, so the slider changes Aria's pacing instructions. You can hear the difference, but it is not an exact 0.7x–1.3x. See DECISIONS.md.
+- **Free-tier limits:** Gemini's free tier allows a limited number of live sessions per day. If the limit is reached, the app shows a clear error instead of hanging.
+- **Data is per browser** (localStorage). There is no shared database or manager login.
+- **Sentiment and intent in the call record are rule-based**, not model-judged.
+- There are no automated tests yet; the business rules were tested by hand with the scenarios in the Orders tab.
 
 ## Project structure
 ```
