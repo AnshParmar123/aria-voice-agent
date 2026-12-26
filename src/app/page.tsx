@@ -457,7 +457,7 @@ function Orders({ orders }: { orders: Order[] }) {
         <tbody>
           {orders.map((o) => (
             <tr key={o.orderId} className="border-b border-pearl/5 last:border-0">
-              <td className="py-3 pr-4 font-semibold">{o.orderId}</td>
+              <td className="whitespace-nowrap py-3 pr-4 font-semibold">{o.orderId}</td>
               <td className="pr-4">{o.customer}</td>
               <td className="pr-4 tabular-nums">{o.phoneLast4}</td>
               <td className="pr-4">{o.item}</td>
