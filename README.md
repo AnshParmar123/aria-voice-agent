@@ -14,7 +14,7 @@
 
 ## What it does
 
-Open the link, click **Start call**, allow the microphone and talk. Aria answers the questions an online skincare brand gets all day:
+Open the link, click **Start call**, allow the microphone and talk. Aria answers the questions an online skincare brand gets all day. An example call (paraphrased):
 
 > **You:** Mujhe ORD-103 cancel karna hai
 > **Aria:** Bilkul. Order ID ke saath phone number ke last 4 digits bata dijiye?
