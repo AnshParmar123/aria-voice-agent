@@ -2,7 +2,7 @@
 
 A browser-based voice agent that answers customer calls for a mock skincare brand, plus a control panel that lets a support manager change how the agent speaks. Built for the Datastraw AI + Tech Intern assessment.
 
-**Live demo:** _add Vercel link here_
+**Live demo:** https://aria-voice-agent-six.vercel.app  ·  **Code:** https://github.com/AnshParmar123/aria-voice-agent
 
 ## Try it in 30 seconds
 1. Open the link and click **📞 Start Call**. Allow the microphone.
